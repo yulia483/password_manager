@@ -23,3 +23,15 @@ def generate_password(length):
     for i in range(length):
         password += random.choice(characters)
     return password
+# Функция чтения записей из файла
+def load_passwords():
+    passwords = []
+    try:
+        with open(FILE_NAME, "r", encoding="utf-8") as file:
+            for line in file:
+                data = line.strip().split("\t")
+                if len(data) == 3:
+                    passwords.append((data[0], data[1], data[2]))
+    except FileNotFoundError:
+        pass
+    return passwords
