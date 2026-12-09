@@ -113,3 +113,57 @@ def delete_password():
         print("Запись успешно удалена!")
     else:
         print("Записи с таким номером нет.")
+# Главная функция программы
+def main():
+    while True:
+        print("\n=== МЕНЕДЖЕР ПАРОЛЕЙ ===")
+        print("1. Добавить пароль")
+        print("2. Посмотреть все записи")
+        print("3. Показать пароль по номеру")
+        print("4. Найти пароль по сайту")
+        print("5. Удалить запись")
+        print("6. Выход")
+        choice = input("Выберите действие: ")
+        if choice == "1":
+            site = input("Введите название: ")
+            login = input("Введите логин: ")
+            print("\n1. Создать пароль самостоятельно")
+            print("2. Сгенерировать случайный пароль")
+            password_choice = input("Выберите способ: ")
+            if password_choice == "1":
+                password = input("Придумайте пароль: ")
+                if len(password) < 8 or len(password) > 32:
+                    print("Ошибка! Пароль должен содержать от 8 до 32 символов.")
+                    continue
+            elif password_choice == "2":
+                while True:
+                    length = input("Введите длину пароля (от 8 до 32): ")
+                    if not length.isdigit():
+                        print("Ошибка! Нужно ввести число.")
+                        continue
+                    length = int(length)
+                    if length < 8 or length > 32:
+                        print("Ошибка! Длина должна быть от 8 до 32.")
+                        continue
+                    break
+                password = generate_password(length)
+                print("Ваш случайный пароль:", password)
+            else:
+                print("Неверный выбор!")
+                continue
+            save_password(site, login, password)
+        elif choice == "2":
+            show_passwords()
+        elif choice == "3":
+            show_password_by_number()
+        elif choice == "4":
+            search_password()
+        elif choice == "5":
+            delete_password()
+        elif choice == "6":
+            print("Программа завершена.")
+            break
+        else:
+            print("Неверный выбор!")
+
+main()
