@@ -35,3 +35,14 @@ def load_passwords():
     except FileNotFoundError:
         pass
     return passwords
+# Функция сохранения пароля
+def save_password(site, login, password):
+    passwords = load_passwords()
+    for old_site, old_login, old_password in passwords:
+        if old_site.lower() == site.lower():
+            print("Ошибка! Такая запись сайта уже существует.")
+            return
+    encrypted = encrypt_text(password)
+    with open(FILE_NAME, "a", encoding="utf-8") as file:
+        file.write(site + "\t" + login + "\t" + encrypted + "\n")
+    print("Запись успешно сохранена!")
