@@ -78,3 +78,18 @@ def show_password_by_number():
         print("Пароль:", password)
     else:
         print("Записи с таким номером нет.")
+# Функция поиска пароля по сайту
+def search_password():
+    passwords = load_passwords()
+    site = input("Введите название сайта: ").lower()
+    found = False
+    for i in range(len(passwords)):
+        current_site, login, password = passwords[i]
+        if site in current_site.lower():
+            print("\nНомер:", i + 1)
+            print("Сайт:", current_site)
+            print("Логин:", login)
+            print("Пароль: ********")
+            found = True
+    if not found:
+        print("Запись не найдена.")
