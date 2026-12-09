@@ -46,3 +46,15 @@ def save_password(site, login, password):
     with open(FILE_NAME, "a", encoding="utf-8") as file:
         file.write(site + "\t" + login + "\t" + encrypted + "\n")
     print("Запись успешно сохранена!")
+# Функция просмотра всех записей
+def show_passwords():
+    passwords = load_passwords()
+    if len(passwords) == 0:
+        print("Сохранённых записей нет.")
+        return
+    print("\nСохранённые пароли:")
+    print(f"{'№':<5} {'Сайт':<20} {'Логин':<20} {'Пароль'}")
+    print("-" * 65)
+    for i in range(len(passwords)):
+        site, login, password = passwords[i]
+        print(f"{i + 1:<5} {site:<20} {login:<20} ********")
