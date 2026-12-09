@@ -93,3 +93,23 @@ def search_password():
             found = True
     if not found:
         print("Запись не найдена.")
+# Функция удаления записи
+def delete_password():
+    passwords = load_passwords()
+    if len(passwords) == 0:
+        print("Записей нет.")
+        return
+    show_passwords()
+    number = input("Введите номер записи для удаления: ")
+    if not number.isdigit():
+        print("Ошибка! Нужно ввести число.")
+        return
+    number = int(number)
+    if number >= 1 and number <= len(passwords):
+        passwords.pop(number - 1)
+        with open(FILE_NAME, "w", encoding="utf-8") as file:
+            for site, login, password in passwords:
+                file.write(site + "\t" + login + "\t" + password + "\n")
+        print("Запись успешно удалена!")
+    else:
+        print("Записи с таким номером нет.")
