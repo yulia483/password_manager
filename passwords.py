@@ -58,3 +58,23 @@ def show_passwords():
     for i in range(len(passwords)):
         site, login, password = passwords[i]
         print(f"{i + 1:<5} {site:<20} {login:<20} ********")
+# Функция показа пароля по номеру
+def show_password_by_number():
+    passwords = load_passwords()
+    if len(passwords) == 0:
+        print("Записей нет.")
+        return
+    show_passwords()
+    number = input("Введите номер записи: ")
+    if not number.isdigit():
+        print("Ошибка! Нужно ввести число.")
+        return
+    number = int(number)
+    if number >= 1 and number <= len(passwords):
+        site, login, encrypted = passwords[number - 1]
+        password = decrypt_text(encrypted)
+        print("Сайт:", site)
+        print("Логин:", login)
+        print("Пароль:", password)
+    else:
+        print("Записи с таким номером нет.")
