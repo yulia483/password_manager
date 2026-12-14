@@ -16,6 +16,7 @@ def decrypt_text(text):
     for symbol in text:
         result += chr(ord(symbol) - KEY)
     return result
+
 # Функция генерации случайного пароля
 def generate_password(length):
     characters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*"
@@ -23,6 +24,7 @@ def generate_password(length):
     for i in range(length):
         password += random.choice(characters)
     return password
+
 # Функция чтения записей из файла
 def load_passwords():
     passwords = []
@@ -34,7 +36,10 @@ def load_passwords():
                     passwords.append((data[0], data[1], data[2]))
     except FileNotFoundError:
         pass
+    except OSError:
+        print("Ошибка при чтении файла!")
     return passwords
+
 # Функция сохранения пароля
 def save_password(site, login, password):
     passwords = load_passwords()
@@ -42,10 +47,15 @@ def save_password(site, login, password):
         if old_site.lower() == site.lower():
             print("Ошибка! Такая запись сайта уже существует.")
             return
-    encrypted = encrypt_text(password)
-    with open(FILE_NAME, "a", encoding="utf-8") as file:
-        file.write(site + "\t" + login + "\t" + encrypted + "\n")
-    print("Запись успешно сохранена!")
+    encrypted_login = encrypt_text(login)
+    encrypted_password = encrypt_text(password)
+    try:
+        with open(FILE_NAME, "a", encoding="utf-8") as file:
+            file.write(site + "\t" + encrypted_login + "\t" + encrypted_password + "\n")
+        print("Запись успешно сохранена!")
+    except OSError:
+        print("Ошибка при записи в файл!")
+
 # Функция просмотра всех записей
 def show_passwords():
     passwords = load_passwords()
@@ -57,7 +67,8 @@ def show_passwords():
     print("-" * 65)
     for i in range(len(passwords)):
         site, login, password = passwords[i]
-        print(f"{i + 1:<5} {site:<20} {login:<20} ********")
+        print(f"{i + 1:<5} {site:<20} {decrypt_text(login):<20} ********")
+        
 # Функция показа пароля по номеру
 def show_password_by_number():
     passwords = load_passwords()
@@ -74,10 +85,11 @@ def show_password_by_number():
         site, login, encrypted = passwords[number - 1]
         password = decrypt_text(encrypted)
         print("Сайт:", site)
-        print("Логин:", login)
+        print("Логин:", decrypt_text(login))
         print("Пароль:", password)
     else:
         print("Записи с таким номером нет.")
+
 # Функция поиска пароля по сайту
 def search_password():
     passwords = load_passwords()
@@ -88,11 +100,12 @@ def search_password():
         if site in current_site.lower():
             print("\nНомер:", i + 1)
             print("Сайт:", current_site)
-            print("Логин:", login)
+            print("Логин:", decrypt_text(login))
             print("Пароль: ********")
             found = True
     if not found:
         print("Запись не найдена.")
+
 # Функция удаления записи
 def delete_password():
     passwords = load_passwords()
@@ -107,12 +120,17 @@ def delete_password():
     number = int(number)
     if number >= 1 and number <= len(passwords):
         passwords.pop(number - 1)
-        with open(FILE_NAME, "w", encoding="utf-8") as file:
-            for site, login, password in passwords:
-                file.write(site + "\t" + login + "\t" + password + "\n")
-        print("Запись успешно удалена!")
+        try:
+            with open(FILE_NAME, "w", encoding="utf-8") as file:
+                for site, encrypted_login, encrypted_password in passwords:
+                    file.write(site + "\t" + encrypted_login + "\t" + encrypted_password + "\n")
+            print("Запись успешно удалена!")
+        except OSError:
+            print("Ошибка при обновлении файла!")
     else:
         print("Записи с таким номером нет.")
+
+
 # Главная функция программы
 def main():
     while True:
@@ -165,5 +183,5 @@ def main():
             break
         else:
             print("Неверный выбор!")
-
-main()
+if __name__ == "__main__":
+    main()
