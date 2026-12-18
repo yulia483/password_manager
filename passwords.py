@@ -1,25 +1,29 @@
 import random
 
 FILE_NAME = "passwords.txt"
-KEY = 3
+LOGIN_KEY = 5    
+PASSWORD_KEY = 3
+
 
 # Функция шифрования пароля
-def encrypt_text(text):
+def encrypt_text(text, key):
     result = ""
     for symbol in text:
-        result += chr(ord(symbol) + KEY)
+        result += chr(ord(symbol) + key)
     return result
 
 # Функция расшифровки пароля
-def decrypt_text(text):
+def decrypt_text(text, key):
     result = ""
     for symbol in text:
-        result += chr(ord(symbol) - KEY)
+        result += chr(ord(symbol) - key)
     return result
 
 # Функция генерации случайного пароля
 def generate_password(length):
-    characters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*"
+    characters = (
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*"
+    )
     password = ""
     for i in range(length):
         password += random.choice(characters)
@@ -47,8 +51,8 @@ def save_password(site, login, password):
         if old_site.lower() == site.lower():
             print("Ошибка! Такая запись сайта уже существует.")
             return
-    encrypted_login = encrypt_text(login)
-    encrypted_password = encrypt_text(password)
+    encrypted_login = encrypt_text(login, LOGIN_KEY)
+    encrypted_password = encrypt_text(password, PASSWORD_KEY)
     try:
         with open(FILE_NAME, "a", encoding="utf-8") as file:
             file.write(site + "\t" + encrypted_login + "\t" + encrypted_password + "\n")
@@ -66,8 +70,9 @@ def show_passwords():
     print(f"{'№':<5} {'Сайт':<20} {'Логин':<20} {'Пароль'}")
     print("-" * 65)
     for i in range(len(passwords)):
-        site, login, password = passwords[i]
-        print(f"{i + 1:<5} {site:<20} {decrypt_text(login):<20} ********")
+        site, encrypted_login, encrypted_password = passwords[i]
+        login = decrypt_text(encrypted_login, LOGIN_KEY)
+        print(f"{i + 1:<5} {site:<20} {(login):<20} ********")
         
 # Функция показа пароля по номеру
 def show_password_by_number():
@@ -82,10 +87,11 @@ def show_password_by_number():
         return
     number = int(number)
     if number >= 1 and number <= len(passwords):
-        site, login, encrypted = passwords[number - 1]
-        password = decrypt_text(encrypted)
+        site, encrypted_login, encrypted_password = passwords[number - 1]
+        login = decrypt_text(encrypted_login, LOGIN_KEY)
+        password = decrypt_text(encrypted_password, PASSWORD_KEY)
         print("Сайт:", site)
-        print("Логин:", decrypt_text(login))
+        print("Логин:", login)
         print("Пароль:", password)
     else:
         print("Записи с таким номером нет.")
@@ -96,11 +102,11 @@ def search_password():
     site = input("Введите название сайта: ").lower()
     found = False
     for i in range(len(passwords)):
-        current_site, login, password = passwords[i]
+        current_site, encrypted_login, encrypted_password = passwords[i]
         if site in current_site.lower():
             print("\nНомер:", i + 1)
             print("Сайт:", current_site)
-            print("Логин:", decrypt_text(login))
+            print("Логин:", decrypt_text(encrypted_login, LOGIN_KEY))
             print("Пароль: ********")
             found = True
     if not found:
